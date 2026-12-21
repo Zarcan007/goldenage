@@ -15,17 +15,15 @@
     isolation: isolate;
 }
 body[data-page-mode="true"] #neonverse-section.page-active {
-    height: 250vh !important;
-    height: 250svh !important;
-    min-height: 0;
-    padding: 0;
+    height: auto !important;
+    min-height: 100vh;
+    padding: 6rem 0 1rem;
 }
 body[data-page-mode="true"] #neonverse-section.page-active #neonverse-sticky {
-    position: sticky !important;
-    top: 0 !important;
-    height: 100vh !important;
-    height: 100svh !important;
-    min-height: 0;
+    position: relative !important;
+    top: auto !important;
+    height: calc(100vh - 7rem) !important;
+    min-height: 34rem;
     overflow: hidden !important;
 }
 #neonverse-aura {
