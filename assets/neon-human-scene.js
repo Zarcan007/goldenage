@@ -7,6 +7,8 @@
     const ease=n=>{n=clamp(n);return n*n*(3-2*n);};
     const stages=[];
     let current=0,target=0,frame=0,visible=false;
+    let replayStart=null,replayHoldY=null;
+    const replay=section.querySelector('#neon-replay');
     function createStage(figure,index,data,art){
         const holder=figure.querySelector('.neon-actor-motion');
         const canvas=document.createElement('canvas');
@@ -118,28 +120,50 @@
                 },undefined,reject);
             })));
             figures.forEach((f,i)=>stages.push(createStage(f,i,data,textures[i])));
+            if(replay)replay.disabled=false;
             measure();
         }catch(error){
             figures.forEach(f=>f.classList.remove('has-armor'));
+            if(replay)replay.hidden=true;
             console.warn('Using original artwork fallback',error);
         }
     }
-    function tick(){
-        frame=0;current=reduced.matches?1:current+(target-current)*.22;
-        if(Math.abs(target-current)<.0005)current=target;
+    function tick(now){
+        frame=0;
+        if(replayStart!==null){
+            current=clamp((now-replayStart)/2600);
+            if(current>=1){
+                replayStart=null;replayHoldY=scrollY;target=1;
+                if(replay)replay.textContent='Replay Landing';
+            }
+        }else{
+            current=reduced.matches?target:current+(target-current)*.22;
+            if(Math.abs(target-current)<.0005)current=target;
+        }
         if(visible){
             stages.forEach((pose,i)=>pose(clamp((current-i*.025)/(1-i*.025))));
             drawDust(current);
             figures.forEach(f=>f.querySelector('.neon-actor-name').style.opacity=ease((current-.63)/.3));
         }
-        if(visible&&current!==target)frame=requestAnimationFrame(tick);
+        if(visible&&(replayStart!==null||current!==target))frame=requestAnimationFrame(tick);
     }
     function measure(){
         const r=section.getBoundingClientRect();
         visible=r.height>0&&r.bottom>0&&r.top<innerHeight;
-        target=reduced.matches?1:clamp((innerHeight*.86-r.top)/(innerHeight*1.16));
+        if(replayHoldY!==null&&Math.abs(scrollY-replayHoldY)>16)replayHoldY=null;
+        target=replayHoldY!==null?1:reduced.matches?1:clamp((innerHeight*.86-r.top)/(innerHeight*1.16));
+        if(!visible&&replayStart!==null){
+            replayStart=null;
+            if(replay)replay.textContent='Replay Landing';
+        }
         if(visible&&!frame)frame=requestAnimationFrame(tick);
     }
+    if(replay)replay.addEventListener('click',()=>{
+        if(!stages.length)return;
+        replayHoldY=null;replayStart=performance.now();current=0;
+        replay.textContent='Replay Again';
+        if(!frame)frame=requestAnimationFrame(tick);
+    });
     addEventListener('scroll',measure,{passive:true});addEventListener('resize',measure);
     reduced.addEventListener('change',measure);
     new MutationObserver(measure).observe(document.body,{attributes:true,attributeFilter:['data-page-mode']});

@@ -158,6 +158,20 @@ body[data-page-mode="true"] #neonverse-section.page-active #neonverse-sticky {
     padding: 0 .5rem 2rem;
 }
 .neon-scene-copy h2 { overflow-wrap: anywhere; }
+.neon-replay {
+    padding: .75rem 1.1rem;
+    border: 1px solid rgba(255,100,115,.55);
+    border-radius: .75rem;
+    background: rgba(35,8,15,.75);
+    color: #ffd0d5;
+    font: 700 .8rem/1.2 'Space Grotesk', sans-serif;
+    cursor: pointer;
+    transition: background .2s, border-color .2s;
+}
+.neon-replay:hover { background: #581326; border-color: #ff7184; }
+.neon-replay:focus-visible { outline: 2px solid #ff7184; outline-offset: 3px; }
+.neon-replay:disabled { opacity: .55; cursor: wait; }
+.neon-replay[hidden] { display: none; }
 @media (max-width: 700px) {
     #neonverse-section #neonverse-sticky { padding: 4.5rem .65rem .75rem; }
     .neon-stage {
