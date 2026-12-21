@@ -449,7 +449,7 @@
         <!-- reveal glowing display + keyboard deck, then title animates in.       -->
         <!-- ===================================================================== -->
         <section id="tetherbook-section" class="relative h-[320vh]">
-            <div id="tetherbook-sticky" class="sticky top-0 h-screen w-full flex flex-col justify-between items-center py-24 px-4 sm:px-8 overflow-hidden pointer-events-none">
+            <div id="tetherbook-sticky" class="sticky top-0 h-screen w-full flex flex-col justify-between items-center pt-24 pb-4 px-4 sm:px-8 overflow-hidden pointer-events-none">
                 
                 <!-- Top Stage Spec Callout -->
                 <div id="tetherbook-top-badge" class="opacity-0 transform -translate-y-6 text-center space-y-2 mt-4">
@@ -467,11 +467,11 @@
                 </div>
 
                 <!-- Bottom Reveal Title: "THE NEW TETHERBOOK" -->
-                <div id="tetherbook-reveal-copy" class="opacity-0 transform translate-y-12 text-center max-w-3xl mx-auto space-y-4 pointer-events-auto bg-black/75 backdrop-blur-xl px-8 py-6 rounded-3xl border border-yellow-500/45">
+                <div id="tetherbook-reveal-copy" class="opacity-0 transform translate-y-12 text-center max-w-3xl mx-auto space-y-2 pointer-events-auto bg-black/75 backdrop-blur-xl px-6 py-3 rounded-3xl border border-yellow-500/45">
                     <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-yellow-400 text-black text-xs font-tech tracking-[0.28em] uppercase font-black">
                         COMING SOON • 2026
                     </div>
-                    <h2 class="font-display text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight brand-logo-gold">
+                    <h2 class="font-display text-2xl sm:text-4xl font-black tracking-tight brand-logo-gold">
                         THE NEW TETHERBOOK
                     </h2>
                     <p class="text-xs sm:text-sm text-gray-300 max-w-xl mx-auto leading-relaxed">
@@ -1043,29 +1043,30 @@
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         renderer.setSize(window.innerWidth, window.innerHeight);
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.35;
+        renderer.toneMappingExposure = 1.0;
+        renderer.outputEncoding = THREE.sRGBEncoding;
 
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
         camera.position.set(0, 0.6, 8.5);
 
         // Dynamic Studio Lighting (Morphs from 24K Gold to Crimson Red during Neonverse)
-        const ambientLight = new THREE.AmbientLight(0xfff4d2, 0.7);
+        const ambientLight = new THREE.AmbientLight(0xfff4d2, 0.25);
         scene.add(ambientLight);
 
-        const keyLight = new THREE.DirectionalLight(0xffdf73, 3.2);
+        const keyLight = new THREE.DirectionalLight(0xffdf73, 1.1);
         keyLight.position.set(6, 9, 8);
         scene.add(keyLight);
 
-        const rimLight = new THREE.PointLight(0xffb700, 4.5, 25);
+        const rimLight = new THREE.PointLight(0xffb700, 0.9, 25);
         rimLight.position.set(-6, 4, 5);
         scene.add(rimLight);
 
-        const underGlowLight = new THREE.PointLight(0xd4af37, 3.0, 20);
+        const underGlowLight = new THREE.PointLight(0xd4af37, 0.5, 20);
         underGlowLight.position.set(0, -4, 4);
         scene.add(underGlowLight);
 
-        const buildGoldLaptop = createTetherBookFactory(THREE);
+        const buildGoldLaptop = createTetherBookFactory(THREE, renderer);
 
         // A. Ambient Orbiting Gold Laptops (Floating around Hero background like Apple.com)
         const ambientLaptops = [];
@@ -1087,11 +1088,15 @@
         });
 
         // B. Centerpiece Hero Laptop ("THE NEW TETHERBOOK")
-        const heroLaptop = buildGoldLaptop(1.22);
+        const heroLaptop = buildGoldLaptop(1.22, true);
         heroLaptop.root.position.set(0, -6.5, 0.5); // Enters smoothly on scroll
         heroLaptop.root.rotation.set(0.2, Math.PI, 0);
         heroLaptop.lidPivot.rotation.x = Math.PI / 2 - 0.04; // Starts nearly closed, then opens cleanly!
         scene.add(heroLaptop.root);
+        // Keep the whole laptop on screen on narrow (phone) viewports
+        const fitHero = () => heroLaptop.root.scale.setScalar(1.04 * Math.min(1, window.innerWidth / window.innerHeight / 1.15));
+        fitHero();
+        window.addEventListener('resize', fitHero);
 
         // C. GPU Particle Field (Shifts from Gold Dust to Crimson Sparks)
         const particleCount = 900;
@@ -1106,6 +1111,14 @@
         const particleMat = new THREE.PointsMaterial({
             color: 0xffd700,
             size: 0.055,
+            map: (() => { // round, soft dust instead of hard squares
+                const c = document.createElement('canvas'); c.width = c.height = 64;
+                const g = c.getContext('2d'), f = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+                f.addColorStop(0, '#fff'); f.addColorStop(.45, '#fff'); f.addColorStop(1, 'rgba(255,255,255,0)');
+                g.fillStyle = f; g.fillRect(0, 0, 64, 64);
+                return new THREE.CanvasTexture(c);
+            })(),
+            depthWrite: false,
             transparent: true,
             opacity: 0.75
         });
@@ -1141,13 +1154,13 @@
 
         tetherTl
             // 1. Fly into dead-center stage
-            .to(heroLaptop.root.position, { x: 0, y: -0.15, z: 1.8, duration: 1.2, ease: "power2.out" }, 0)
+            .to(heroLaptop.root.position, { x: 0, y: -0.52, z: -0.5, duration: 1.2, ease: "power2.out" }, 0)
             // 2. Rotate smoothly around Y and tilt X so the interior screen and backlit keyboard face the viewer clearly
-            .to(heroLaptop.root.rotation, { x: 0.34, y: 0, z: 0, duration: 2.2, ease: "power2.inOut" }, 0)
+            .to(heroLaptop.root.rotation, { x: 0.56, y: 0, z: 0, duration: 2.2, ease: "power2.inOut" }, 0)
             // 3. Open the lid smoothly to 108 degrees so the interior screen + gold keyboard ("ortası") are clearly visible
-            .to(heroLaptop.lidPivot.rotation, { x: -0.32, duration: 2.0, ease: "power2.inOut" }, 0.4)
+            .to(heroLaptop.lidPivot.rotation, { x: -0.36, duration: 2.0, ease: "power2.inOut" }, 0.4)
             // 4. Reveal HUD ring, top badge, and "THE NEW TETHERBOOK" kinetic title
-            .to("#tetherbook-hud-ring", { opacity: 1, scale: 1, duration: 1.0 }, 1.3)
+            .to("#tetherbook-hud-ring", { opacity: 0, scale: 1, duration: 1.0 }, 1.3)
             .to("#tetherbook-top-badge", { opacity: 1, y: 0, duration: 1.0 }, 1.5)
             .to("#tetherbook-reveal-copy", { opacity: 1, y: 0, duration: 1.1 }, 1.7)
             // 5. Gently exit downward as user proceeds to The Neonverse
@@ -1193,6 +1206,46 @@
             mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
         });
 
+        // Clickable keyboard, trackpad and power button on the centre TetherBook
+        const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
+        const pressedUntil = new Map();
+        let pointerOnLaptop = false, heldPart = null;
+
+        function partAt(e) {
+            if (e.target.closest && e.target.closest('a, button, input, select, textarea, nav, #tetherbook-reveal-copy, #sidebar-drawer')) return null;
+            const box = document.getElementById('tetherbook-section').getBoundingClientRect();
+            if (box.top > window.innerHeight * 0.5 || box.bottom < window.innerHeight * 0.5) return null;
+            pointer.set(e.clientX / window.innerWidth * 2 - 1, 1 - e.clientY / window.innerHeight * 2);
+            raycaster.setFromCamera(pointer, camera);
+            const hit = raycaster.intersectObjects(heroLaptop.pressable, true)[0];
+            let part = hit && hit.object;
+            while (part && !part.userData.code) part = part.parent;
+            return part;
+        }
+        function animateKeys() {
+            const now = performance.now();
+            heroLaptop.pressable.forEach(part => {
+                const down = part === heldPart || now < (pressedUntil.get(part) || 0);
+                const target = part.userData.rest - (down ? part.userData.press : 0);
+                part.position.y += (target - part.position.y) * 0.45;
+            });
+        }
+        const tapPart = part => pressedUntil.set(part, performance.now() + 140);
+        window.addEventListener('pointerdown', (e) => {
+            heldPart = partAt(e);
+            if (heldPart) { tapPart(heldPart); e.preventDefault(); }
+        });
+        ['pointerup', 'pointercancel', 'blur'].forEach(type => window.addEventListener(type, () => { heldPart = null; }));
+        window.addEventListener('pointermove', (e) => {
+            pointerOnLaptop = !!partAt(e);
+            document.body.style.cursor = pointerOnLaptop ? 'pointer' : '';
+        });
+        // The visitor's own keyboard presses the matching 3D keys too
+        window.addEventListener('keydown', (e) => {
+            const part = heroLaptop.byCode.get(e.code);
+            if (part) tapPart(part);
+        });
+
         const clock = new THREE.Clock();
         function animateWebGL() {
             requestAnimationFrame(animateWebGL);
@@ -1200,18 +1253,22 @@
 
             // Orbit and levitate background gold laptops continuously
             ambientLaptops.forEach((item, idx) => {
-                item.root.rotation.y += 0.0045 * item.cfg.speed;
-                item.root.position.y += Math.sin(elapsed * 1.4 + idx) * 0.0022;
+                // Slow, weighted drift instead of a toy-like spin
+                item.root.rotation.y = item.cfg.rot[1] + Math.sin(elapsed * 0.22 * item.cfg.speed + idx) * 0.45;
             });
 
             // Subtle breathing float on centerpiece TetherBook
-            heroLaptop.root.position.x += (mouseX * 0.35 - heroLaptop.root.position.x) * 0.05;
+            // Hold still while the pointer is over the laptop so keys are easy to hit
+            if (!pointerOnLaptop) heroLaptop.root.position.x += (mouseX * 0.12 - heroLaptop.root.position.x) * 0.05;
+            animateKeys();
 
             // Rotate particle field & apply camera parallax
             particleSystem.rotation.y = elapsed * 0.035;
             particleSystem.rotation.x = elapsed * 0.015;
-            camera.position.x += (mouseX * 0.45 - camera.position.x) * 0.04;
-            camera.position.y += (-mouseY * 0.3 + 0.6 - camera.position.y) * 0.04;
+            if (!pointerOnLaptop) {
+                camera.position.x += (mouseX * 0.25 - camera.position.x) * 0.04;
+                camera.position.y += (-mouseY * 0.15 + 0.6 - camera.position.y) * 0.04;
+            }
             camera.lookAt(0, 0, 0);
 
             renderer.render(scene, camera);
