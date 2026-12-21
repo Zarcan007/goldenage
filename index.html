@@ -185,7 +185,6 @@
         body[data-page-mode="true"] #tetherbook-section.page-active #tetherbook-top-badge,
         body[data-page-mode="true"] #tetherbook-section.page-active #tetherbook-hud-ring,
         body[data-page-mode="true"] #tetherbook-section.page-active #tetherbook-reveal-copy { opacity: 1 !important; transform: none !important; }
-        body[data-page-mode="true"] #ecosystem-section.page-active > :not(.page-active) { display: none !important; }
         body[data-page-mode="true"] .div-panel.page-active { display: block !important; }
         .page-coming-soon { margin: 1rem auto 1.5rem; max-width: 80rem; padding: .9rem 1.2rem; border: 1px solid rgba(250,204,21,.45); border-radius: 1rem; background: rgba(234,179,8,.1); color: #fde68a; text-align: center; font-size: .75rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; }
     </style>
@@ -233,8 +232,8 @@
                 <nav class="hidden lg:flex items-center gap-6 text-xs font-semibold tracking-wider uppercase text-gray-300">
                     <a href="#" onclick="navigatePage('tetherbook'); return false" class="hover:text-white transition-colors">TetherBook</a>
                     <a href="#" onclick="navigatePage('neonverse'); return false" class="hover:text-white transition-colors">The Neonverse</a>
-                    <a href="#comics-section" class="hover:text-white transition-colors">Neon Comics</a>
-                    <a href="#ecosystem-section" class="hover:text-white transition-colors">Divisions</a>
+                    <a href="#" onclick="navigatePage('comics'); return false" class="hover:text-white transition-colors">Neon Comics</a>
+                    <a href="#" onclick="navigatePage('divisions'); return false" class="hover:text-white transition-colors">Divisions</a>
                 </nav>
                 <div class="hidden sm:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border dynamic-border">
                     <span class="w-2 h-2 rounded-full animate-ping" style="background-color: var(--accent-primary);"></span>
@@ -1308,45 +1307,57 @@
         }
 
         const pageTargets = {
-            tetherbook: 'tetherbook-section', neonverse: 'neonverse-section', comics: 'comics-section',
+            tetherbook: 'tetherbook-section', neonverse: 'neonverse-section', comics: 'comics-section', divisions: 'ecosystem-section',
             gaming: 'panel-gaming', television: 'panel-television', goldeniso: 'panel-goldeniso',
             ai: 'panel-ai', antimalvare: 'panel-antimalvare', kids: 'panel-kids'
         };
         function navigatePage(pageName) {
             closeSidebar();
-            const main = document.querySelector('main');
             const ecosystem = document.getElementById('ecosystem-section');
-            document.body.dataset.pageMode = pageName === 'home' ? 'false' : 'true';
+            const isHome = pageName === 'home';
+            document.body.dataset.pageMode = isHome ? 'false' : 'true';
             document.querySelectorAll('main > section').forEach(section => section.classList.remove('page-active'));
             document.querySelectorAll('.page-coming-soon').forEach(banner => banner.remove());
             document.querySelectorAll('.div-panel').forEach(panel => panel.classList.remove('page-active'));
-            if (pageName === 'home') { switchDivision('gaming'); window.scrollTo({top: 0, behavior: 'smooth'}); return; }
-            const targetId = pageTargets[pageName];
-            const target = document.getElementById(targetId);
+
+            if (typeof tetherTl !== 'undefined' && tetherTl.scrollTrigger) {
+                if (isHome) {
+                    tetherTl.scrollTrigger.enable();
+                    tetherTl.progress(0);
+                    if (window.ScrollTrigger) ScrollTrigger.refresh();
+                } else {
+                    tetherTl.scrollTrigger.disable();
+                }
+            }
+
+            if (isHome) {
+                switchDivision('gaming');
+                if (typeof setNeonverseTheme === 'function') setNeonverseTheme(false);
+                window.scrollTo({top: 0, behavior: 'smooth'});
+                return;
+            }
+
+            const target = document.getElementById(pageTargets[pageName]);
             if (!target) return;
-            if (target.classList.contains('div-panel')) {
-                ecosystem.classList.add('page-active');
-                target.classList.remove('hidden');
+
+            if (pageName === 'divisions') {
                 target.classList.add('page-active');
-                document.querySelectorAll('.div-panel').forEach(panel => { if (panel !== target) panel.classList.add('hidden'); });
-                const banner = document.createElement('div');
-                banner.className = 'page-coming-soon';
-                banner.textContent = pageName === 'ai'
-                    ? 'Local AI • Coming Soon — Beta repository available below'
-                    : pageName === 'antimalvare'
-                        ? 'Beta Release Available'
-                        : 'Coming Soon';
-                target.prepend(banner);
+                switchDivision('gaming');
+            } else if (target.classList.contains('div-panel')) {
+                ecosystem.classList.add('page-active');
                 switchDivision(pageName);
                 target.classList.add('page-active');
-                document.querySelectorAll('.div-panel').forEach(panel => { if (panel !== target) panel.classList.add('hidden'); });
+                document.querySelectorAll('.div-panel').forEach(panel => {
+                    if (panel !== target) panel.classList.add('hidden');
+                });
                 if (pageName === 'kids') setTimeout(initColoringCanvas, 30);
             } else {
                 target.classList.add('page-active');
-                const banner = document.createElement('div');
-                banner.className = 'page-coming-soon'; banner.textContent = 'Coming Soon';
-                target.prepend(banner);
+                if (pageName === 'tetherbook' && typeof tetherTl !== 'undefined') tetherTl.progress(0.62);
+                if (pageName === 'neonverse' && typeof setNeonverseTheme === 'function') setNeonverseTheme(true);
+                else if (typeof setNeonverseTheme === 'function') setNeonverseTheme(false);
             }
+
             window.scrollTo({top: 0, behavior: 'smooth'});
         }
         function jumpToDivision(divName) { navigatePage(divName); }
