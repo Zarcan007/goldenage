@@ -98,7 +98,15 @@ body[data-page-mode="true"] #neonverse-section.page-active #neonverse-sticky {
     height: 140%;
     pointer-events: none;
 }
-.has-armor .neon-actor-motion img { visibility: hidden; }
+.has-armor .neon-actor-motion img { visibility: visible; opacity: 0; }
+.neon-dust-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 3;
+}
 .has-armor .neon-impact { display: none; }
 .neon-impact {
     position: absolute;

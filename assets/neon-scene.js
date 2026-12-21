@@ -122,8 +122,8 @@
             rig.pelvis.rotation.z = (index ? -1 : 1)*.10*flight;
             rig.torso.rotation.x = .72*crouch + .18*tuck;
             rig.torso.rotation.z = (index ? 1 : -1)*.15*crouch;
-            rig.head.rotation.x = -.45*crouch;
-            rig.head.rotation.z = (index ? -1 : 1)*.04*rise;
+            rig.head.rotation.x = -.72*crouch;
+            rig.head.rotation.z = 0;
             rig.legs.forEach(({s, thigh, shin, foot}) => {
                 thigh.rotation.x = -bend;
                 thigh.rotation.z = s*.13*crouch;
@@ -157,7 +157,64 @@
                 m.material.opacity = (1-impact)*.85;
             });
             renderer.render(scene, camera);
+            const finish = ease((p-.94)/.06);
+            canvas.style.opacity = 1-finish;
+            figure.querySelector('img').style.opacity = finish;
         };
+    }
+    // Dust is drawn across the stage so it can travel beyond the character edges.
+    const dustCanvas = document.createElement('canvas');
+    dustCanvas.className = 'neon-dust-canvas';
+    dustCanvas.setAttribute('aria-hidden','true');
+    section.querySelector('#neonverse-sticky').append(dustCanvas);
+    const ctx = dustCanvas.getContext('2d');
+    const puffs = Array.from({length:5}, (_,seed) => {
+        const c=document.createElement('canvas'); c.width=c.height=96;
+        const context=c.getContext('2d'), data=context.createImageData(96,96);
+        const hash=(x,y)=>{const n=Math.sin(x*127.1+y*311.7+seed*71.3)*43758.5453;return n-Math.floor(n);};
+        const noise=(x,y)=>{
+            const a=Math.floor(x),b=Math.floor(y),u=ease(x-a),v=ease(y-b);
+            return (hash(a,b)*(1-u)+hash(a+1,b)*u)*(1-v)
+                +(hash(a,b+1)*(1-u)+hash(a+1,b+1)*u)*v;
+        };
+        for(let y=0;y<96;y++) for(let x=0;x<96;x++){
+            const r=Math.hypot((x-48)/47,(y-48)/47);
+            const n=noise(x/25,y/25)*.6+noise(x/11,y/11)*.28+noise(x/5,y/5)*.12;
+            const a=clamp((1-r)*2+(n-.55)*1.8)*clamp((1-r)*3);
+            const i=(y*96+x)*4, shade=112+n*75-(y-48)*.28;
+            data.data[i]=shade+13;data.data[i+1]=shade+4;data.data[i+2]=shade-8;data.data[i+3]=a*255;
+        }
+        context.putImageData(data,0,0);return c;
+    });
+    const particles=Array.from({length:260},(_,i)=>{
+        const rand=n=>{const x=Math.sin((i+1)*n*12.9898)*43758.5453;return x-Math.floor(x);};
+        return {angle:rand(2)*Math.PI*2,speed:.3+rand(3)*.9,rise:.12+rand(4)*.75,
+            size:.35+rand(5)*.85,rotation:rand(6)*6.28,delay:rand(7)*.13,layer:rand(8)};
+    });
+    function drawDust(p){
+        const rect=dustCanvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,1.5);
+        const w=rect.width,h=rect.height;
+        if(!w||!h)return;
+        if(dustCanvas.width!==Math.round(w*dpr)||dustCanvas.height!==Math.round(h*dpr)){
+            dustCanvas.width=Math.round(w*dpr);dustCanvas.height=Math.round(h*dpr);
+        }
+        ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+        const impact=clamp((p-.70)/.30);
+        if(impact<=0||impact>=1)return;
+        figures.forEach(f=>{
+            const r=f.querySelector('.neon-actor-motion').getBoundingClientRect();
+            const x=r.left+r.width/2-rect.left,y=r.bottom-10-rect.top;
+            particles.forEach((q,i)=>{
+                const t=clamp((impact-q.delay)/(1-q.delay));if(!t)return;
+                const spread=(1-(1-t)**2)*q.speed;
+                const px=x+Math.cos(q.angle)*spread*Math.min(w*.34,420);
+                const py=y+Math.sin(q.angle)*spread*30-q.rise*spread*Math.min(h*.27,200);
+                const size=(12+spread*110)*q.size;
+                ctx.save();ctx.translate(px,py);ctx.rotate(q.rotation+t*.5);
+                ctx.globalAlpha=(1-t)**1.5*(.2+q.layer*.3);
+                ctx.drawImage(puffs[i%5],-size/2,-size/2,size,size);ctx.restore();
+            });
+        });
     }
     try {
         if (!window.THREE || !window.NeonArmor) throw new Error('WebGL unavailable');
@@ -172,6 +229,7 @@
         if (Math.abs(target-current) < .0005) current = target;
         if (visible) {
             stages.forEach((pose, i) => pose(clamp((current-i*.025)/(1-i*.025))));
+            drawDust(current);
             figures.forEach(f => { f.querySelector('.neon-actor-name').style.opacity = ease((current-.65)/.25); });
             if (copy) {
                 const reveal = ease((current-.12)/.58);
