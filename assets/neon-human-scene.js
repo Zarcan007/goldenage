@@ -151,7 +151,10 @@
         const r=section.getBoundingClientRect();
         visible=r.height>0&&r.bottom>0&&r.top<innerHeight;
         if(replayHoldY!==null&&Math.abs(scrollY-replayHoldY)>16)replayHoldY=null;
-        target=replayHoldY!==null?1:reduced.matches?1:clamp((innerHeight*.86-r.top)/(innerHeight*1.16));
+        const directPage = document.body.dataset.pageMode === 'true' && section.classList.contains('page-active');
+        target = directPage || replayHoldY !== null || reduced.matches
+            ? 1
+            : clamp((innerHeight*.86-r.top)/(innerHeight*1.16));
         if(!visible&&replayStart!==null){
             replayStart=null;
             if(replay)replay.textContent='Replay Landing';
