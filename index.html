@@ -1156,11 +1156,15 @@
         });
 
         const clock = new THREE.Clock();
-        let tabVisible = true;
+        let tabVisible = true, lastFrameT = 0;
         document.addEventListener('visibilitychange', () => { tabVisible = !document.hidden; });
         function animateWebGL() {
             requestAnimationFrame(animateWebGL);
             if (!tabVisible) return;
+            // Cap at 60fps: 120Hz phones render every other frame, 60Hz screens are untouched (less heat, same smoothness)
+            const nowT = performance.now();
+            if (nowT - lastFrameT < 15) return;
+            lastFrameT = nowT;
             // Skip the 3D work entirely once the laptop sections are far off-screen
             const tetherEl = document.getElementById('tetherbook-section');
             const pastLaptops = document.body.dataset.pageMode !== 'true' && tetherEl && tetherEl.getBoundingClientRect().bottom < -window.innerHeight * 0.2;
