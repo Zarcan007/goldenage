@@ -1348,6 +1348,9 @@
                 }
             }
 
+            // Every page except The Neonverse returns to the gold theme (division pages used to stay crimson)
+            if (typeof setNeonverseTheme === 'function') setNeonverseTheme(pageName === 'neonverse');
+
             if (isHome) {
                 switchDivision('gaming');
                 if (typeof setNeonverseTheme === 'function') setNeonverseTheme(false);
