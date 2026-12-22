@@ -1257,11 +1257,20 @@
         });
 
         const clock = new THREE.Clock();
-        let tabVisible = true;
+        let tabVisible = true, lastFrameT = 0;
         document.addEventListener('visibilitychange', () => { tabVisible = !document.hidden; });
         function animateWebGL() {
             requestAnimationFrame(animateWebGL);
             if (!tabVisible) return;
+            // Skip the 3D work entirely once the laptop sections are far off-screen, and cap phones to 30fps
+            const tetherEl = document.getElementById('tetherbook-section');
+            const pastLaptops = document.body.dataset.pageMode !== 'true' && tetherEl && tetherEl.getBoundingClientRect().bottom < -window.innerHeight * 0.2;
+            const inPage = document.body.dataset.pageMode === 'true' && !(tetherEl && tetherEl.classList.contains('page-active'));
+            heroLaptop.root.visible = !pastLaptops && !inPage;
+            ambientLaptops.forEach(l => { l.root.visible = !pastLaptops && !inPage; });
+            const nowT = performance.now();
+            if (IS_MOBILE && nowT - lastFrameT < 31) return;
+            lastFrameT = nowT;
             const elapsed = clock.getElapsedTime();
 
             // Orbit and levitate background gold laptops continuously
@@ -1384,9 +1393,13 @@
         function jumpToDivision(divName) { navigatePage(divName); }
 
         function switchDivision(divName) {
-            document.querySelectorAll('.div-panel').forEach(p => p.classList.add('hidden'));
+            // page-active forces display:block, so it must follow the selected tab or the old panel stays visible
+            document.querySelectorAll('.div-panel').forEach(p => { p.classList.add('hidden'); p.classList.remove('page-active'); });
             const activePanel = document.getElementById('panel-' + divName);
-            if (activePanel) activePanel.classList.remove('hidden');
+            if (activePanel) {
+                activePanel.classList.remove('hidden');
+                if (document.body.dataset.pageMode === 'true' && document.getElementById('ecosystem-section').classList.contains('page-active')) activePanel.classList.add('page-active');
+            }
 
             ['gaming', 'television', 'goldeniso', 'ai', 'antimalvare', 'kids'].forEach(name => {
                 const btn = document.getElementById('tab-' + name);
