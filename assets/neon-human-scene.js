@@ -13,7 +13,7 @@
         const holder=figure.querySelector('.neon-actor-motion');
         const canvas=document.createElement('canvas');
         canvas.className='neon-armor-canvas';canvas.setAttribute('aria-hidden','true');
-        const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+        const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:!matchMedia("(pointer: coarse)").matches});
         renderer.setPixelRatio(Math.min(devicePixelRatio||1,(matchMedia("(pointer: coarse)").matches?1.2:1.6)));
         renderer.outputEncoding=THREE.sRGBEncoding;
         renderer.toneMapping=THREE.ACESFilmicToneMapping;

@@ -7,7 +7,7 @@
     <title>GOLDEN AGE INTERACTIVE | Tech, Gaming, Television, GoldenISO & Neon Comics</title>
     
     <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/tailwind.css">
     
     <!-- Three.js & GSAP + ScrollTrigger -->
     <script src="assets/three-r128.min.js"></script>
@@ -20,19 +20,6 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        display: ['Cinzel', 'serif'],
-                        tech: ['Space Grotesk', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
 
     <style>
         /* Dynamic Theme CSS Variables (Transitions seamlessly between 24K Gold and Neonverse Crimson) */
@@ -495,7 +482,7 @@
                             Across games, series, and <span class="text-red-400 font-bold">Neon Comics</span>, <span class="text-white font-semibold">Neonstrike</span> reunites his allies for a direct showdown with Jack Robertson.
                         </p>
 
-                        <div class="flex flex-wrap justify-center gap-4 pt-2">
+                        <div class="neon-actions pt-2">
                             <button id="neon-replay" type="button" class="neon-replay" disabled>Replay Landing</button>
                             <a href="#comics-section" onclick="if (document.body.dataset.pageMode === 'true') { navigatePage('comics'); return false; }" class="dynamic-btn px-7 py-3.5 rounded-xl text-xs sm:text-sm tracking-wide">
                                 Explore Neon Comics ↓

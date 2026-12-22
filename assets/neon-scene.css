@@ -170,6 +170,10 @@ body[data-page-mode="true"] #neonverse-section.page-active #neonverse-sticky {
 .neon-replay:focus-visible { outline: 2px solid #ff7184; outline-offset: 3px; }
 .neon-replay:disabled { opacity: .55; cursor: wait; }
 .neon-replay[hidden] { display: none; }
+/* Fixed button layout: nothing reflows when the replay label changes */
+.neon-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
+.neon-actions > * { white-space: nowrap; text-align: center; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 2.9rem; }
+.neon-replay { min-width: 10.5rem; }
 @media (max-width: 700px) {
     #neonverse-section #neonverse-sticky { padding: 4.5rem .65rem .75rem; }
     .neon-stage {
@@ -184,7 +188,10 @@ body[data-page-mode="true"] #neonverse-section.page-active #neonverse-sticky {
     .neon-scene-copy h2 { font-size: clamp(1.65rem, 7vw, 3rem); }
     .neon-scene-copy p { font-size: .85rem; line-height: 1.45; }
     .neon-scene-copy > * + * { margin-top: .65rem; }
-    .neon-scene-copy a, .neon-scene-copy button { padding: .55rem .75rem; }
+    .neon-scene-copy a, .neon-scene-copy button { padding: .5rem .6rem; }
+    .neon-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+    .neon-actions > * { min-width: 0; min-height: 2.5rem; font-size: .72rem; white-space: normal; line-height: 1.15; }
+    .neon-actions > :last-child { grid-column: 1 / -1; }
     .neon-actor-motion { height: min(39vh, 390px); height: min(39svh, 390px); }
     .neon-actor-name { letter-spacing: .09em; }
 }
