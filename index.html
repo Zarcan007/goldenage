@@ -220,17 +220,7 @@
 
                 <!-- Brand Identity: Always Pure Gold Even During Neonverse Takeover -->
                 <a href="#" onclick="navigatePage('home'); return false" class="flex items-center gap-3.5 group focus:outline-none">
-                    <div class="w-11 h-11 rounded-xl brand-crest-box border flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
-                        <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none">
-                            <path d="M16 2.5L28.5 9.8V22.2L16 29.5L3.5 22.2V9.8L16 2.5Z" stroke="#FFD700" stroke-width="2" stroke-linejoin="round"/>
-                            <path d="M16 7.5L22.5 14L16 24.5L9.5 14L16 7.5Z" fill="rgba(255,215,0,0.35)" stroke="#FFF2A6" stroke-width="1.4"/>
-                            <circle cx="16" cy="14.5" r="2.2" fill="#FFF8DC"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <span class="font-display font-extrabold text-base sm:text-xl tracking-wider brand-logo-gold block leading-none">GOLDEN AGE</span>
-                        <span class="text-[10px] sm:text-xs tracking-[0.3em] text-yellow-400 uppercase font-bold mt-1 block">INTERACTIVE</span>
-                    </div>
+                    <img src="assets/logo.png" alt="Golden Age Interactive" class="h-11 sm:h-12 w-auto transition-transform duration-300 group-hover:scale-105" width="130" height="52" decoding="async">
                 </a>
             </div>
 
@@ -257,8 +247,7 @@
         <div class="overflow-y-auto">
             <div class="h-20 px-6 flex items-center justify-between border-b dynamic-border">
                 <div class="flex items-center gap-2.5">
-                    <span class="w-2.5 h-2.5 rotate-45 inline-block" style="background-color: var(--accent-primary);"></span>
-                    <span class="font-display font-bold text-sm tracking-widest brand-logo-gold">GOLDEN AGE DIRECTORY</span>
+                    <img src="assets/logo.png" alt="Golden Age Interactive" class="h-10 w-auto" width="100" height="40" decoding="async">
                 </div>
                 <button onclick="closeSidebar()" aria-label="Close Menu" class="p-2 rounded-lg dynamic-accent-text hover:bg-white/10 transition-colors">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -774,52 +763,12 @@
             </div>
 
             <!-- DIVISION 3: GOLDENISO (OPERATING SYSTEM — COMING SOON) -->
-            <div id="panel-goldeniso" class="div-panel hidden dynamic-card rounded-3xl p-8 sm:p-12 space-y-8">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b dynamic-border pb-6">
-                    <div>
-                        <span class="text-xs font-tech font-bold tracking-widest uppercase text-yellow-400">Proprietary Operating System • Native on TetherBook</span>
-                        <h3 class="font-display text-2xl sm:text-4xl font-black text-white mt-1">GoldenISO Operating System</h3>
-                    </div>
-                    <span class="text-xs font-tech font-extrabold text-black bg-yellow-400 px-4 py-1.5 rounded-full">COMING SOON • PUBLIC RELEASE</span>
-                </div>
-
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                    <div class="lg:col-span-5 p-6 rounded-2xl bg-black/90 border border-yellow-500/35 space-y-4">
-                        <h4 class="font-display text-lg font-bold text-yellow-300">GoldenISO System Image</h4>
-                        <p class="text-xs text-gray-400">GoldenISO is in development for The New TetherBook. The operating system and public ISO downloads are not available yet. <strong class="text-yellow-300">Coming Soon.</strong></p>
-                        <input id="goldeniso-code" type="text" readonly value="GoldenISO-26.4-TetherBook-ARM64.iso (Coming Soon)" class="w-full px-4 py-3 rounded-xl bg-black border border-yellow-500/45 text-yellow-200 font-tech text-xs focus:outline-none">
-                        <button type="button" disabled aria-disabled="true" class="w-full py-3 rounded-xl text-xs sm:text-sm font-extrabold tracking-widest bg-yellow-400/15 border border-yellow-400/40 text-yellow-200 cursor-not-allowed">COMING SOON</button>
-                        <div id="goldeniso-status" class="p-3.5 rounded-xl bg-yellow-500/10 border border-yellow-400/40 text-xs text-yellow-200">
-                            <strong class="text-yellow-300 block">⏳ GOLDENISO 26.4 PRO — COMING SOON</strong>
-                            GoldenISO is currently in development. Release details will be announced later.
-                        </div>
-                    </div>
-                    <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div class="p-5 rounded-2xl bg-black/80 border border-yellow-500/20">
-                            <div class="text-xs font-tech font-bold text-yellow-400">KERNEL • COMING SOON</div>
-                            <h5 class="font-display font-bold text-white mt-1">Aurelia Micro-Kernel</h5>
-                            <p class="text-xs text-gray-400 mt-1">Deterministic real-time scheduler engineered for The New TetherBook's M-Gold silicon.</p>
-                        </div>
-                        <div class="p-5 rounded-2xl bg-black/80 border border-yellow-500/20">
-                            <div class="text-xs font-tech font-bold text-yellow-400">UI • COMING SOON</div>
-                            <h5 class="font-display font-bold text-white mt-1">Liquid Gold Compositor</h5>
-                            <p class="text-xs text-gray-400 mt-1">Hardware-ray-traced windowing engine with spatial glass physics and zero frame drops.</p>
-                        </div>
-                        <div class="p-5 rounded-2xl bg-black/80 border border-yellow-500/20">
-                            <div class="text-xs font-tech font-bold text-yellow-400">SECURITY • COMING SOON</div>
-                            <h5 class="font-display font-bold text-white mt-1">Vault-24K Cryptographic Core</h5>
-                            <p class="text-xs text-gray-400 mt-1">Post-quantum hardware memory isolation protecting every process and neural model.</p>
-                        </div>
-                        <div class="p-5 rounded-2xl bg-black/80 border border-yellow-500/20">
-                            <div class="text-xs font-tech font-bold text-yellow-400">ECOSYSTEM • COMING SOON</div>
-                            <h5 class="font-display font-bold text-white mt-1">Native Neonverse & AI Bridge</h5>
-                            <p class="text-xs text-gray-400 mt-1">Deep OS integration with Golden Age AI, Gaming, and Neon Comics.</p>
-                        </div>
-                    </div>
+            <div id="panel-goldeniso" class="div-panel hidden dynamic-card rounded-3xl p-8 sm:p-12">
+                <div class="flex items-center justify-center text-center py-16 sm:py-28">
+                    <h3 class="font-display font-black leading-[0.95] tracking-tight brand-logo-gold text-5xl sm:text-7xl lg:text-8xl">BETA<br>COMING SOON</h3>
                 </div>
             </div>
 
-            <!-- DIVISION 4: GOLDEN AGE AI (BETA — DIRECT GITHUB DOWNLOAD) -->
             <div id="panel-ai" class="div-panel hidden dynamic-card rounded-3xl p-8 sm:p-12 space-y-8">
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b dynamic-border pb-6">
                     <div>
