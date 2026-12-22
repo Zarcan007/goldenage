@@ -544,8 +544,8 @@
 
                         <div class="flex flex-wrap justify-center gap-4 pt-2">
                             <button id="neon-replay" type="button" class="neon-replay" disabled>Replay Landing</button>
-                            <a href="#comics-section" class="dynamic-btn px-7 py-3.5 rounded-xl text-xs sm:text-sm tracking-wide">
-                                Enter Neon Comics ↓
+                            <a href="#comics-section" onclick="if (document.body.dataset.pageMode === 'true') { navigatePage('comics'); return false; }" class="dynamic-btn px-7 py-3.5 rounded-xl text-xs sm:text-sm tracking-wide">
+                                Explore Neon Comics ↓
                             </a>
                             <button onclick="navigatePage('gaming')" class="px-6 py-3.5 rounded-xl text-xs sm:text-sm font-bold border border-red-500/60 bg-red-950/40 text-red-200 hover:bg-red-600/30 transition-all">
                                 Neonstrike Game Reveal
