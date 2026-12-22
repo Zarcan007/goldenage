@@ -14,7 +14,7 @@
         const canvas=document.createElement('canvas');
         canvas.className='neon-armor-canvas';canvas.setAttribute('aria-hidden','true');
         const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
-        renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));
+        renderer.setPixelRatio(Math.min(devicePixelRatio||1,(matchMedia("(pointer: coarse)").matches?1.2:1.6)));
         renderer.outputEncoding=THREE.sRGBEncoding;
         renderer.toneMapping=THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure=1.1;

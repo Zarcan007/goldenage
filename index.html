@@ -144,6 +144,7 @@
             inset: 0;
             width: 100vw;
             height: 100vh;
+            height: 100lvh;
             z-index: 1;
             pointer-events: none;
         }
@@ -187,6 +188,12 @@
         body[data-page-mode="true"] #tetherbook-section.page-active #tetherbook-reveal-copy { opacity: 1 !important; transform: none !important; }
         body[data-page-mode="true"] .div-panel.page-active { display: block !important; }
         .page-coming-soon { margin: 1rem auto 1.5rem; max-width: 80rem; padding: .9rem 1.2rem; border: 1px solid rgba(250,204,21,.45); border-radius: 1rem; background: rgba(234,179,8,.1); color: #fde68a; text-align: center; font-size: .75rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; }
+        /* Phones & tablets: same look, far cheaper compositing (blur is the #1 cause of lag) */
+        @media (max-width: 767px), (pointer: coarse) {
+            [class*="backdrop-blur"], .dynamic-card { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+            #tetherbook-sticky { height: 100svh !important; }
+            #hero-section { min-height: 100svh; }
+        }
     </style>
     <link rel="stylesheet" href="assets/neon-scene.css">
     <script src="assets/neon-relief.js" defer></script>
@@ -1028,14 +1035,18 @@
     <!-- ========================================================================= -->
     <script>
         gsap.registerPlugin(ScrollTrigger);
+        // Phones: the URL bar showing/hiding must not trigger full layout refreshes
+        ScrollTrigger.config({ ignoreMobileResize: true });
+        const IS_MOBILE = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768;
+        const LOW_END = IS_MOBILE && ((navigator.hardwareConcurrency || 4) <= 4 || (navigator.deviceMemory || 4) <= 3);
 
 
         // -------------------------------------------------------------------------
         // 2. THREE.JS PBR 3D ENGINE (ORBITING GOLD LAPTOPS + CENTER TETHERBOOK)
         // -------------------------------------------------------------------------
         const canvas3D = document.getElementById('webgl-canvas');
-        const renderer = new THREE.WebGLRenderer({ canvas: canvas3D, antialias: true, alpha: true, powerPreference: 'high-performance' });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        const renderer = new THREE.WebGLRenderer({ canvas: canvas3D, antialias: !LOW_END, alpha: true, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, LOW_END ? 1 : IS_MOBILE ? 1.5 : 2));
         renderer.setSize(window.innerWidth, window.innerHeight);
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.0;
@@ -1073,7 +1084,11 @@
             { pos: [0.0, 2.7, -4.5], rot: [0.4, 0.1, 0.05], scale: 0.5, speed: 0.35 }
         ];
 
+        // Portrait screens are narrow: pull the side laptops in so they stay visible
+        const sideFit = Math.min(1, (window.innerWidth / window.innerHeight) / 1.4);
         orbitConfigs.forEach(cfg => {
+            cfg.pos[0] *= Math.max(0.42, sideFit);
+            cfg.scale *= Math.max(0.6, Math.min(1, sideFit * 1.6));
             const item = buildGoldLaptop(cfg.scale);
             item.root.position.set(...cfg.pos);
             item.root.rotation.set(...cfg.rot);
@@ -1094,7 +1109,7 @@
         window.addEventListener('resize', fitHero);
 
         // C. GPU Particle Field (Shifts from Gold Dust to Crimson Sparks)
-        const particleCount = 900;
+        const particleCount = LOW_END ? 250 : IS_MOBILE ? 450 : 900;
         const particleGeo = new THREE.BufferGeometry();
         const particlePositions = new Float32Array(particleCount * 3);
         for (let i = 0; i < particleCount * 3; i += 3) {
@@ -1242,8 +1257,11 @@
         });
 
         const clock = new THREE.Clock();
+        let tabVisible = true;
+        document.addEventListener('visibilitychange', () => { tabVisible = !document.hidden; });
         function animateWebGL() {
             requestAnimationFrame(animateWebGL);
+            if (!tabVisible) return;
             const elapsed = clock.getElapsedTime();
 
             // Orbit and levitate background gold laptops continuously
@@ -1269,7 +1287,11 @@
             renderer.render(scene, camera);
         }
 
+        let lastW = window.innerWidth, lastH = window.innerHeight;
         window.addEventListener('resize', () => {
+            // Ignore tiny height-only changes (mobile URL bar) — they caused constant re-allocation and stutter
+            if (renderer.domElement.width && Math.abs(window.innerWidth - lastW) < 2 && Math.abs(window.innerHeight - lastH) < 120) return;
+            lastW = window.innerWidth; lastH = window.innerHeight;
             camera.aspect = window.innerWidth / window.innerHeight;
             camera.updateProjectionMatrix();
             renderer.setSize(window.innerWidth, window.innerHeight);
