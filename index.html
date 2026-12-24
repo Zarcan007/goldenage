@@ -234,7 +234,7 @@
         <div class="overflow-y-auto">
             <div class="h-20 px-6 flex items-center justify-between border-b dynamic-border">
                 <div class="flex items-center gap-2.5">
-                    <img style="height:40px;width:auto;aspect-ratio:615/252;object-fit:contain" src="assets/logo.png" alt="Golden Age Interactive" class="h-10 w-auto" decoding="async">
+                    <img style="height:40px;width:auto;aspect-ratio:615/252;object-fit:contain" src="assets/logo.png" alt="Golden Age Interactive" class="h-10 w-auto" decoding="async">
                 </div>
                 <button onclick="closeSidebar()" aria-label="Close Menu" class="p-2 rounded-lg dynamic-accent-text hover:bg-white/10 transition-colors">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -306,6 +306,9 @@
                 </button>
                 <button onclick="navigatePage('goldeniso')" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-left border border-transparent hover:border-yellow-500/40 hover:bg-white/5 transition-all group">
                     <div class="flex items-center gap-3.5"><span class="p-2 rounded-lg bg-yellow-500/15 text-yellow-400">◈</span><div><div class="font-bold text-gray-100 group-hover:text-yellow-300">GoldenISO</div><div class="text-xs text-gray-400">Operating System</div></div></div><span class="text-yellow-400">→</span>
+                </button>
+                <button onclick="navigatePage('studios')" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-left border border-transparent hover:border-yellow-500/40 hover:bg-white/5 transition-all group">
+                    <div class="flex items-center gap-3.5"><span class="p-2 rounded-lg bg-yellow-500/15 text-yellow-400">✦</span><div><div class="font-bold text-gray-100 group-hover:text-yellow-300">Golden Age of Studios</div><div class="text-xs text-gray-400">Film & Television Production</div></div></div><span class="text-yellow-400">→</span>
                 </button>
 
                 <!-- Golden Age AI (Beta) -->
@@ -629,6 +632,7 @@
                 <button onclick="switchDivision('gaming')" id="tab-gaming" class="div-tab dynamic-btn px-6 py-3 rounded-xl text-xs sm:text-sm">Gaming</button>
                 <button onclick="switchDivision('television')" id="tab-television" class="div-tab px-6 py-3 rounded-xl text-xs sm:text-sm font-bold border dynamic-border bg-black/70 text-yellow-300 hover:bg-white/10 transition-all">Television (Series)</button>
                 <button onclick="switchDivision('goldeniso')" id="tab-goldeniso" class="div-tab px-6 py-3 rounded-xl text-xs sm:text-sm font-bold border dynamic-border bg-black/70 text-yellow-300 hover:bg-white/10 transition-all">GoldenISO</button>
+                <button onclick="switchDivision('studios')" id="tab-studios" class="div-tab px-6 py-3 rounded-xl text-xs sm:text-sm font-bold border dynamic-border bg-black/70 text-yellow-300 hover:bg-white/10 transition-all">Golden Age of Studios</button>
                 <button onclick="switchDivision('ai')" id="tab-ai" class="div-tab px-6 py-3 rounded-xl text-xs sm:text-sm font-bold border dynamic-border bg-black/70 text-yellow-300 hover:bg-white/10 transition-all">Golden Age AI (Beta)</button>
                 <button onclick="switchDivision('antimalvare')" id="tab-antimalvare" class="div-tab px-6 py-3 rounded-xl text-xs sm:text-sm font-bold border dynamic-border bg-black/70 text-yellow-300 hover:bg-white/10 transition-all">Golden AntiMalvare 2K</button>
                 <button onclick="switchDivision('kids')" id="tab-kids" class="div-tab px-6 py-3 rounded-xl text-xs sm:text-sm font-bold border dynamic-border bg-black/70 text-yellow-300 hover:bg-white/10 transition-all">Kids' Entertainment</button>
@@ -715,6 +719,13 @@
 
             <!-- DIVISION 3: GOLDENISO (OPERATING SYSTEM — COMING SOON) -->
             <div id="panel-goldeniso" class="div-panel hidden dynamic-card rounded-3xl p-8 sm:p-12">
+                <div class="flex items-center justify-center text-center py-16 sm:py-28">
+                    <h3 class="font-display font-black leading-[0.95] tracking-tight brand-logo-gold text-5xl sm:text-7xl lg:text-8xl">BETA<br>COMING SOON</h3>
+                </div>
+            </div>
+
+            <!-- DIVISION: GOLDEN AGE OF STUDIOS (BETA — COMING SOON) -->
+            <div id="panel-studios" class="div-panel hidden dynamic-card rounded-3xl p-8 sm:p-12">
                 <div class="flex items-center justify-center text-center py-16 sm:py-28">
                     <h3 class="font-display font-black leading-[0.95] tracking-tight brand-logo-gold text-5xl sm:text-7xl lg:text-8xl">BETA<br>COMING SOON</h3>
                 </div>
@@ -1236,7 +1247,7 @@
         const pageTargets = {
             tetherbook: 'tetherbook-section', neonverse: 'neonverse-section', comics: 'comics-section', divisions: 'ecosystem-section',
             gaming: 'panel-gaming', television: 'panel-television', goldeniso: 'panel-goldeniso',
-            ai: 'panel-ai', antimalvare: 'panel-antimalvare', kids: 'panel-kids'
+            studios: 'panel-studios', ai: 'panel-ai', antimalvare: 'panel-antimalvare', kids: 'panel-kids'
         };
         function navigatePage(pageName) {
             closeSidebar();
@@ -1301,7 +1312,7 @@
                 if (document.body.dataset.pageMode === 'true' && document.getElementById('ecosystem-section').classList.contains('page-active')) activePanel.classList.add('page-active');
             }
 
-            ['gaming', 'television', 'goldeniso', 'ai', 'antimalvare', 'kids'].forEach(name => {
+            ['gaming', 'television', 'goldeniso', 'studios', 'ai', 'antimalvare', 'kids'].forEach(name => {
                 const btn = document.getElementById('tab-' + name);
                 if (!btn) return;
                 if (name === divName) {
